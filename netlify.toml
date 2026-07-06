@@ -1,0 +1,11 @@
+# netlify.toml — tells Netlify where your files and serverless functions live.
+# No build step needed since this is a plain HTML/JS site.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
