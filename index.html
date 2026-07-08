@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>QuestLog</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2F6F63">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QuestLog">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== QuestLog — styles ===================== */
+:root {
+  --bg: #EEF1EC;
+  --surface: #FFFFFF;
+  --surface-2: #E4E9DF;
+  --line: #D7DECE;
+  --ink: #22262B;
+  --ink-soft: #5B6169;
+  --ink-faint: #8C9298;
+  --teal: #2F6F63;
+  --teal-soft: #E1EEEA;
+  --gold: #B9852E;
+  --gold-soft: #F5ECD9;
+  --sage: #5E7A4C;
+  --sage-soft: #E9EFE2;
+  --clay: #A15C4A;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(34,38,43,0.06), 0 6px 20px rgba(34,38,43,0.06);
+}
+
+body.dark {
+  --bg: #14171A;
+  --surface: #1D2126;
+  --surface-2: #262B31;
+  --line: #343A41;
+  --ink: #EDEFEA;
+  --ink-soft: #A6ADB3;
+  --ink-faint: #6E767D;
+  --teal: #56B0A0;
+  --teal-soft: #1D3631;
+  --gold: #D9A54B;
+  --gold-soft: #3A2E18;
+  --sage: #8CB076;
+  --sage-soft: #263320;
+  --clay: #D0917C;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 20px rgba(0,0,0,0.35);
+}
+body.dark .auth-error { background: #3A2020; }
+body.dark .news-image { background: var(--surface-2); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 96px;
+  position: relative;
+}
+
+/* ---------- header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 20px 14px;
+}
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  margin-bottom: 2px;
+}
+.wordmark {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.icon-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
+
+/* ---------- content / cards ---------- */
+.content { padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 14px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- dial card ---------- */
+.dial-card { display: flex; align-items: center; gap: 16px; }
+.dial-wrap { flex-shrink: 0; width: 108px; height: 108px; }
+.orbit-dial { width: 100%; height: 100%; }
+.dial-tick { stroke: var(--line); stroke-width: 1.5; }
+.dial-track { fill: none; stroke: var(--surface-2); stroke-width: 7; }
+.dial-progress {
+  fill: none; stroke: var(--gold); stroke-width: 7; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 60px 60px;
+  transition: stroke-dashoffset 0.5s ease;
+}
+.dial-level { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 700; fill: var(--ink); }
+.dial-label { font-family: 'IBM Plex Mono', monospace; font-size: 8px; letter-spacing: 0.12em; fill: var(--ink-faint); }
+.dial-side { display: flex; flex-direction: column; gap: 6px; }
+.xp-line { font-size: 13px; color: var(--ink-soft); }
+.xp-line .mono { color: var(--ink); font-weight: 600; }
+.streak-badge {
+  margin-top: 4px;
+  display: inline-flex; width: fit-content;
+  background: var(--sage-soft); color: var(--sage);
+  padding: 5px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+}
+
+/* ---------- morning routine ---------- */
+.morning-list { display: flex; flex-direction: column; gap: 8px; }
+.morning-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px;
+  font-size: 14px; color: var(--ink-soft);
+  cursor: pointer; text-align: left; width: 100%;
+  font-family: inherit;
+}
+.morning-item.done { background: var(--sage-soft); border-color: var(--sage-soft); color: var(--ink); }
+.morning-check {
+  width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--ink-faint);
+  display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  color: var(--sage);
+}
+.morning-item.done .morning-check { border-color: var(--sage); background: #fff; }
+
+/* ---------- quest list ---------- */
+.task-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.task-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--bg); }
+.task-row:last-child { border-bottom: none; }
+.task-check {
+  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-faint);
+  background: var(--surface); flex-shrink: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--teal);
+}
+.task-row.done .task-check { background: var(--teal-soft); border-color: var(--teal); }
+.task-check:disabled { cursor: default; }
+.task-text { flex: 1; font-size: 14px; }
+.task-row.done .task-text { color: var(--ink-faint); text-decoration: line-through; }
+.task-xp { font-size: 11px; font-weight: 700; color: var(--gold); font-family: 'IBM Plex Mono', monospace; }
+.empty-row { color: var(--ink-faint); font-size: 13px; padding: 10px 2px; margin: 0; }
+.empty-row.small { padding: 6px 2px; }
+
+.add-task-form { display: flex; gap: 8px; }
+.add-task-form input {
+  flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font-size: 14px; font-family: inherit; background: var(--bg); color: var(--ink);
+}
+.add-task-form input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.btn-add {
+  background: var(--ink); color: #fff; border: none; border-radius: 10px;
+  padding: 0 18px; font-weight: 600; font-size: 14px; cursor: pointer;
+}
+
+/* ---------- focus timer ---------- */
+.subject-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.subject-chip {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft);
+  border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+.subject-chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+.subject-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.timer-block { text-align: center; padding: 10px 0 4px; }
+.timer-display { font-family: 'IBM Plex Mono', monospace; font-size: 40px; font-weight: 500; color: var(--ink); letter-spacing: 0.02em; }
+.timer-display.idle { color: var(--ink-faint); }
+.timer-subject { font-size: 13px; color: var(--ink-soft); margin: 4px 0 14px; }
+.btn { border: none; border-radius: 12px; padding: 12px 20px; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; }
+.btn-start { background: var(--teal); color: #fff; margin-top: 6px; }
+.btn-stop { background: var(--surface-2); color: var(--ink); margin-top: 6px; border: 1px solid var(--line); }
+.btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+.btn-primary { background: var(--gold); color: #fff; }
+
+/* ---------- stats ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
+.stat-box { background: var(--bg); border-radius: 12px; padding: 12px 8px; text-align: center; }
+.stat-num { font-size: 18px; font-weight: 600; }
+.stat-label { font-size: 10.5px; color: var(--ink-faint); margin-top: 2px; letter-spacing: 0.02em; }
+.subject-stat-list { margin-top: 12px; border-top: 1px solid var(--bg); padding-top: 10px; }
+.subject-stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: var(--ink-soft); }
+.subject-stat-row .mono { color: var(--ink); font-weight: 600; }
+
+.sparkline-wrap { margin: 4px 0 6px; }
+.sparkline { width: 100%; height: 64px; display: block; }
+.spark-baseline { stroke: var(--line); stroke-width: 1; }
+.spark-path { stroke: var(--teal); stroke-width: 2; }
+.spark-dot { fill: var(--teal); }
+.spark-dot-today { fill: var(--gold); }
+.spark-labels { display: flex; justify-content: space-between; padding: 0 8px; margin-top: 4px; }
+.spark-labels span { font-size: 11px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; }
+.spark-labels .spark-label-today { color: var(--gold); font-weight: 700; }
+.week-summary { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; border-top: 1px solid var(--bg); padding-top: 10px; }
+.week-summary .mono { color: var(--ink); font-weight: 600; }
+
+/* ---------- history ---------- */
+.history-card { padding: 6px 18px; }
+.history-row { padding: 14px 0; border-bottom: 1px solid var(--bg); }
+.history-row:last-child { border-bottom: none; }
+.history-date { font-weight: 600; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.history-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); }
+.pill { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); }
+.pill-good { background: var(--sage-soft); color: var(--sage); }
+
+/* ---------- floating resist button ---------- */
+.fab-resist {
+  position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+  max-width: 448px; width: calc(100% - 32px);
+  background: var(--clay); color: #fff; border: none; border-radius: 14px;
+  padding: 14px 18px; font-weight: 700; font-size: 14.5px; letter-spacing: 0.01em;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 24px rgba(161,92,74,0.35);
+  cursor: pointer; z-index: 20;
+}
+.fab-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0.9; }
+
+/* ---------- bottom nav ---------- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--surface); border-top: 1px solid var(--line);
+  display: flex; max-width: 480px; margin: 0 auto; z-index: 15;
+}
+.nav-btn {
+  flex: 1; padding: 14px 0 12px; background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-faint);
+  border-top: 2px solid transparent;
+}
+.nav-btn.active { color: var(--teal); border-top-color: var(--teal); }
+
+/* ---------- modals ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(34,38,43,0.45);
+  display: flex; align-items: flex-end; justify-content: center; z-index: 40;
+  padding: 0;
+}
+.modal {
+  background: var(--surface); width: 100%; max-width: 480px;
+  border-radius: 20px 20px 0 0; padding: 24px 20px 28px;
+}
+.modal-title { font-family: 'Fraunces', serif; font-size: 19px; margin: 0 0 8px; }
+.modal-copy { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; line-height: 1.5; }
+.modal textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+  font-family: inherit; font-size: 14px; resize: vertical; background: var(--bg); color: var(--ink);
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+/* ---------- resist modal ---------- */
+.resist-backdrop { align-items: center; background: rgba(20,22,25,0.82); }
+.resist-modal { border-radius: 20px; max-width: 380px; text-align: center; padding: 36px 26px 28px; }
+.resist-timer { font-size: 46px; font-weight: 600; color: var(--clay); margin-bottom: 16px; }
+.resist-why { font-family: 'Fraunces', serif; font-size: 18px; line-height: 1.5; color: var(--ink); margin: 0 0 10px; }
+.resist-sub { font-size: 12.5px; color: var(--ink-faint); margin: 0 0 22px; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%) translateY(10px);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 60; max-width: 90%; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- level-up overlay ---------- */
+.levelup-overlay {
+  position: fixed; inset: 0; background: rgba(34,38,43,0.55);
+  display: flex; align-items: center; justify-content: center; z-index: 80;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.levelup-overlay.show { opacity: 1; }
+.levelup-card {
+  background: var(--surface); border-radius: 20px; padding: 36px 30px 28px; text-align: center;
+  position: relative; overflow: hidden; width: 260px;
+  transform: scale(0.9); transition: transform 0.3s cubic-bezier(.2,1.4,.4,1);
+}
+.levelup-overlay.show .levelup-card { transform: scale(1); }
+.levelup-rings {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 20%, rgba(185,133,46,0.25), transparent 60%);
+}
+.levelup-banner { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.18em; font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.levelup-num { font-family: 'Fraunces', serif; font-size: 56px; font-weight: 700; color: var(--ink); margin-bottom: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-progress, .levelup-overlay, .levelup-card, .toast { transition: none !important; }
+}
+
+/* ---------- shared progress bar ---------- */
+.bar-track { flex: 1; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width 0.4s ease; }
+.bar-fill.gold { background: var(--gold); }
+
+/* ---------- syllabus summary card (Today tab) ---------- */
+.syllabus-summary-card {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  font-family: inherit; color: inherit;
+}
+.syllabus-summary-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.syllabus-summary-top .mono { font-weight: 700; color: var(--gold); font-size: 14px; }
+.syllabus-summary-sub { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+/* ---------- syllabus tab ---------- */
+.syllabus-overall-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.syllabus-overall-pct { font-weight: 700; color: var(--gold); font-size: 14px; }
+.syllabus-overall-sub { font-size: 12px; color: var(--ink-soft); }
+
+.year-block {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.year-head {
+  display: block; width: 100%; text-align: left; background: none; border: none;
+  padding: 16px 18px; cursor: pointer; font-family: inherit; color: inherit;
+}
+.year-head-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.year-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 15px; }
+.year-chevron { color: var(--ink-faint); transition: transform 0.2s ease; font-size: 12px; display: inline-block; }
+.year-chevron.open { transform: rotate(180deg); }
+.year-progress-row { display: flex; align-items: center; gap: 10px; }
+.year-pct { font-size: 12px; font-weight: 600; color: var(--ink-soft); width: 34px; text-align: right; }
+.year-body { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+
+.category-block { border-top: 1px solid var(--bg); padding-top: 12px; }
+.category-block:first-child { border-top: none; padding-top: 0; }
+.category-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.category-name { font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--teal); text-transform: uppercase; }
+.category-count { font-size: 11.5px; color: var(--ink-faint); }
+.topic-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.topic-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 2px; }
+.topic-check {
+  width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid var(--ink-faint);
+  background: var(--surface); flex-shrink: 0; cursor: pointer; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center; color: var(--teal);
+}
+.topic-row.done .topic-check { background: var(--teal-soft); border-color: var(--teal); }
+.topic-text { flex: 1; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.topic-row.done .topic-text { color: var(--ink-faint); text-decoration: line-through; }
+
+.year-stat-row { margin-bottom: 12px; }
+.year-stat-row:last-of-type { margin-bottom: 0; }
+.year-stat-label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 5px; }
+.year-stat-label .mono { color: var(--ink); font-weight: 600; }
+
+/* ---------- auth screen ---------- */
+.auth-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.auth-card {
+  width: 100%; max-width: 360px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  padding: 32px 26px; text-align: center;
+}
+.auth-card .eyebrow { text-align: center; }
+.auth-card .wordmark { margin-bottom: 6px; }
+.auth-sub { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 22px; line-height: 1.5; }
+.auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.auth-form input {
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  font-family: inherit; font-size: 14px; background: var(--bg); color: var(--ink);
+}
+.auth-form input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.auth-submit { width: 100%; margin-top: 4px; }
+.auth-submit:disabled { opacity: 0.6; cursor: default; }
+.auth-error { font-size: 12.5px; color: var(--clay); background: #F5E9E6; border-radius: 8px; padding: 8px 10px; }
+.auth-switch { font-size: 13px; color: var(--ink-soft); margin-top: 16px; }
+.auth-switch button { background: none; border: none; color: var(--teal); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 13px; padding: 0; }
+.auth-forgot { background: none; border: none; color: var(--ink-faint); font-size: 12px; margin-top: 10px; cursor: pointer; font-family: inherit; }
+
+/* ---------- account row inside settings modal ---------- */
+.settings-account {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bg);
+}
+.settings-account-email { font-size: 12px; color: var(--ink-faint); }
+/* ---------- news tab ---------- */
+.news-header-card { padding-bottom: 14px; }
+.news-group-label {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em;
+  color: var(--ink-faint); margin: 10px 0 8px; text-transform: uppercase;
+}
+.news-group-label:first-of-type { margin-top: 2px; }
+.news-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.news-chip {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft);
+  border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; font-family: inherit;
+}
+.news-chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+.news-refresh { width: 100%; margin-top: 16px; }
+.news-list { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 8px; }
+.news-status {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 18px; text-align: center; color: var(--ink-soft); font-size: 13.5px;
+}
+.news-status.news-error { color: var(--clay); }
+.news-card {
+  display: block; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  text-decoration: none; color: inherit;
+}
+.news-image { width: 100%; height: 170px; object-fit: cover; display: block; background: var(--bg); }
+.news-body { padding: 14px 16px 16px; }
+.news-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 15.5px; line-height: 1.35; margin-bottom: 6px; color: var(--ink); }
+.news-desc { font-size: 13px; line-height: 1.5; color: var(--ink-soft); margin-bottom: 8px; }
+.news-meta { font-size: 11px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; }
+
+/* ---------- task delete + backlog ---------- */
+.streak-req { font-size: 11px; color: var(--ink-faint); margin-top: 4px; }
+.task-delete {
+  background: none; border: none; color: var(--ink-faint); cursor: pointer;
+  font-size: 13px; padding: 4px 6px; line-height: 1; flex-shrink: 0;
+}
+.task-delete:hover { color: var(--clay); }
+.backlog-card .card-title { display: flex; align-items: center; gap: 8px; }
+.backlog-count {
+  background: var(--gold-soft); color: var(--gold); font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px;
+}
+.backlog-age {
+  font-size: 10.5px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace;
+  flex-shrink: 0; margin-right: 2px;
+}
+
+/* ---------- settings: preferences ---------- */
+.settings-prefs { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--bg); display: flex; flex-direction: column; gap: 12px; }
+.pref-row { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: var(--ink); }
+.pref-row-sub { padding-left: 4px; font-size: 13px; color: var(--ink-soft); }
+.pref-note { font-size: 11.5px; color: var(--ink-faint); line-height: 1.5; margin: -4px 0 0; }
+.pref-hint { font-size: 12px; color: var(--ink-faint); }
+.toggle-switch {
+  width: 42px; height: 24px; border-radius: 999px; border: none; background: var(--surface-2);
+  position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+}
+.toggle-switch.on { background: var(--teal); }
+.toggle-knob {
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; transition: left 0.18s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+.toggle-switch.on .toggle-knob { left: 21px; }
+.settings-prefs input[type="time"] {
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  font-family: inherit; font-size: 13px; background: var(--bg); color: var(--ink);
+}
+.btn-small { padding: 7px 16px; font-size: 13px; }
+.settings-export { width: 100%; margin-top: 2px; }
+
+/* ---------- weekly goal ---------- */
+.goal-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.goal-fraction { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.goal-edit-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink-soft); }
+.goal-input {
+  width: 60px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
+  font-family: inherit; font-size: 13px; background: var(--bg); color: var(--ink); text-align: center;
+}
+
+/* ---------- syllabus search ---------- */
+.syllabus-search {
+  width: 100%; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 14px; font-family: inherit; font-size: 13.5px; background: var(--bg); color: var(--ink);
+}
+.syllabus-search:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+/* ---------- editable subjects ---------- */
+.timer-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.icon-btn-small {
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink-soft);
+  width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer;
+}
+.icon-btn-small:hover { color: var(--ink); }
+.subject-edit-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.subject-edit-row { display: flex; align-items: center; gap: 8px; }
+.subject-edit-input {
+  flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+  font-family: inherit; font-size: 14px; background: var(--bg); color: var(--ink);
+}
+.subject-edit-input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ============================================================ -->
+<!-- Firebase SDK (compat build — simplest to read/edit as a beginner) -->
+<!-- ============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
+
+<script>
+/* ============================================================
+   PASTE YOUR FIREBASE CONFIG HERE
+   Get this from: Firebase Console → Project Settings → General
+   → "Your apps" → the web app (</>) → SDK setup and configuration
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyABmg4NM50BwMQFWh1C1hc_-33cjPzcaOQ",
+  authDomain: "questlog4444.firebaseapp.com",
+  projectId: "questlog4444",
+  storageBucket: "questlog4444.firebasestorage.app",
+  messagingSenderId: "706264402526",
+  appId: "1:706264402526:web:176efb38154e472b6e42cf"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+  console.warn('Offline persistence not enabled:', err.code);
+});
+</script>
+
+<script>
+/* ===================== QuestLog — core logic ===================== */
+
+let currentUser = null; // set by Firebase auth once logged in
+const XP_TASK = 15;
+const XP_RESIST = 25;
+const XP_PER_MINUTE = 2;
+const XP_TOPIC = 20;
+const MIN_SESSION_SECONDS = 120;
+const RESIST_SECONDS = 600;
+
+const MORNING_ITEMS = [
+  { key: 'wake', label: 'Wake up' },
+  { key: 'ready', label: 'Get ready' },
+  { key: 'start', label: 'Start first study block' },
+];
+
+const DEFAULT_SUBJECTS = ['DSA', 'Math', 'AI/ML', 'Projects', 'Other'];
+
+/* ---------- daily news categories ---------- */
+const NEWS_STALE_MS = 3 * 60 * 60 * 1000; // 3 hours before a category re-fetches
+const NEWS_CATEGORIES = [
+  { id: 'world-politics', label: 'Politics & Government', group: 'World', params: { category: 'politics' } },
+  { id: 'world-business', label: 'Business, Economy & Trading', group: 'World', params: { category: 'business', q: 'stock market OR cryptocurrency OR forex OR economy' } },
+  { id: 'world-sci-tech', label: 'Science & Technology', group: 'World', params: { category: 'science,technology', q: 'AI OR space OR gadget OR cybersecurity' } },
+  { id: 'world-health', label: 'Health', group: 'World', params: { category: 'health' } },
+  { id: 'world-environment', label: 'Environment & Climate', group: 'World', params: { category: 'environment' } },
+  { id: 'world-sports', label: 'Sports', group: 'World', params: { category: 'sports' } },
+  { id: 'world-entertainment', label: 'Entertainment', group: 'World', params: { category: 'entertainment' } },
+  { id: 'world-education', label: 'Education', group: 'World', params: { q: 'education policy OR exam OR scholarship' } },
+  { id: 'in-politics', label: 'Indian Politics', group: 'India', params: { country: 'in', category: 'politics' } },
+  { id: 'in-economy', label: 'Indian Economy & Markets', group: 'India', params: { country: 'in', q: 'Sensex OR Nifty OR RBI OR rupee OR union budget OR startup India' } },
+  { id: 'in-tech', label: 'Indian Tech', group: 'India', params: { country: 'in', q: 'Indian startups OR unicorn OR UPI OR fintech OR Digital India OR IT sector' } },
+  { id: 'in-social', label: 'Social Issues', group: 'India', params: { country: 'in', q: 'NEP OR JEE OR NEET OR UGC OR employment OR job market OR welfare scheme' } },
+  { id: 'in-regional', label: 'Regional / State News', group: 'India', params: { country: 'in', category: 'top' } },
+];
+
+const SYLLABUS = [
+  {
+    "year": 1,
+    "title": "Foundations",
+    "categories": [
+      {
+        "name": "Math",
+        "topics": [
+          {
+            "id": "y1-math-1",
+            "text": "Linear Algebra: vectors, matrices, matrix multiplication, determinants, eigenvalues/eigenvectors, SVD"
+          },
+          {
+            "id": "y1-math-2",
+            "text": "Calculus: limits, derivatives, partial derivatives, gradients, chain rule, integrals basics"
+          },
+          {
+            "id": "y1-math-3",
+            "text": "Probability & Statistics: permutations/combinations, probability distributions (normal, binomial, poisson), mean/median/mode, variance, standard deviation, Bayes' theorem"
+          },
+          {
+            "id": "y1-math-4",
+            "text": "Discrete Math: sets, logic, graph theory basics, combinatorics"
+          }
+        ]
+      },
+      {
+        "name": "Programming",
+        "topics": [
+          {
+            "id": "y1-programming-1",
+            "text": "C/C++ or Python fundamentals: variables, loops, conditionals, functions, recursion"
+          },
+          {
+            "id": "y1-programming-2",
+            "text": "Data Structures: arrays, linked lists, stacks, queues, trees, graphs, hashing"
+          },
+          {
+            "id": "y1-programming-3",
+            "text": "Basic Algorithms: sorting, searching, time/space complexity (Big-O)"
+          },
+          {
+            "id": "y1-programming-4",
+            "text": "Python deep dive: OOP, file handling, exception handling, list/dict comprehensions, virtual environments"
+          }
+        ]
+      },
+      {
+        "name": "CS Fundamentals",
+        "topics": [
+          {
+            "id": "y1-cs-fundamentals-1",
+            "text": "Digital logic basics"
+          },
+          {
+            "id": "y1-cs-fundamentals-2",
+            "text": "Computer organization basics"
+          },
+          {
+            "id": "y1-cs-fundamentals-3",
+            "text": "Operating systems basics (processes, threads, memory management)"
+          }
+        ]
+      },
+      {
+        "name": "Tools",
+        "topics": [
+          {
+            "id": "y1-tools-1",
+            "text": "Git & GitHub"
+          },
+          {
+            "id": "y1-tools-2",
+            "text": "Linux/terminal basics"
+          },
+          {
+            "id": "y1-tools-3",
+            "text": "VS Code / Jupyter Notebook"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "year": 2,
+    "title": "Core CS + ML Foundations",
+    "categories": [
+      {
+        "name": "Advanced DSA",
+        "topics": [
+          {
+            "id": "y2-advanced-dsa-1",
+            "text": "Advanced trees (AVL, heaps, tries), graph algorithms (BFS/DFS, Dijkstra, MST)"
+          },
+          {
+            "id": "y2-advanced-dsa-2",
+            "text": "Dynamic programming, greedy algorithms"
+          },
+          {
+            "id": "y2-advanced-dsa-3",
+            "text": "Practice on LeetCode/GFG (important for placements too)"
+          }
+        ]
+      },
+      {
+        "name": "Databases",
+        "topics": [
+          {
+            "id": "y2-databases-1",
+            "text": "SQL (queries, joins, indexing, normalization)"
+          },
+          {
+            "id": "y2-databases-2",
+            "text": "NoSQL basics (MongoDB)"
+          }
+        ]
+      },
+      {
+        "name": "Core CS",
+        "topics": [
+          {
+            "id": "y2-core-cs-1",
+            "text": "Operating Systems (deeper)"
+          },
+          {
+            "id": "y2-core-cs-2",
+            "text": "Computer Networks"
+          },
+          {
+            "id": "y2-core-cs-3",
+            "text": "OOP concepts (Java or Python)"
+          },
+          {
+            "id": "y2-core-cs-4",
+            "text": "Software Engineering basics"
+          }
+        ]
+      },
+      {
+        "name": "Math for ML",
+        "topics": [
+          {
+            "id": "y2-math-for-ml-1",
+            "text": "Multivariable calculus, optimization basics"
+          },
+          {
+            "id": "y2-math-for-ml-2",
+            "text": "Linear algebra applications in ML (matrix decomposition, transformations)"
+          },
+          {
+            "id": "y2-math-for-ml-3",
+            "text": "Probability theory deeper: conditional probability, Markov chains, hypothesis testing"
+          }
+        ]
+      },
+      {
+        "name": "Intro to AI/ML",
+        "topics": [
+          {
+            "id": "y2-intro-to-ai-ml-1",
+            "text": "What is AI/ML/DL — history, types of learning"
+          },
+          {
+            "id": "y2-intro-to-ai-ml-2",
+            "text": "Python libraries: NumPy, Pandas, Matplotlib, Seaborn"
+          },
+          {
+            "id": "y2-intro-to-ai-ml-3",
+            "text": "Data preprocessing: handling missing data, encoding, scaling/normalization"
+          },
+          {
+            "id": "y2-intro-to-ai-ml-4",
+            "text": "Exploratory Data Analysis (EDA)"
+          }
+        ]
+      },
+      {
+        "name": "Core Machine Learning",
+        "topics": [
+          {
+            "id": "y2-core-machine-learning-1",
+            "text": "Supervised learning: Linear Regression, Logistic Regression, KNN, Decision Trees, Random Forest, SVM, Naive Bayes"
+          },
+          {
+            "id": "y2-core-machine-learning-2",
+            "text": "Unsupervised learning: K-Means, Hierarchical Clustering, PCA, DBSCAN"
+          },
+          {
+            "id": "y2-core-machine-learning-3",
+            "text": "Model evaluation: train/test split, cross-validation, confusion matrix, precision/recall/F1, ROC-AUC, bias-variance tradeoff"
+          },
+          {
+            "id": "y2-core-machine-learning-4",
+            "text": "Feature engineering & selection"
+          },
+          {
+            "id": "y2-core-machine-learning-5",
+            "text": "Ensemble methods: Bagging, Boosting (XGBoost, LightGBM, AdaBoost)"
+          },
+          {
+            "id": "y2-core-machine-learning-6",
+            "text": "Scikit-learn mastery"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "year": 3,
+    "title": "Deep Learning + Specialization",
+    "categories": [
+      {
+        "name": "Deep Learning Foundations",
+        "topics": [
+          {
+            "id": "y3-deep-learning-foundations-1",
+            "text": "Neural networks: perceptron, activation functions, forward/backward propagation"
+          },
+          {
+            "id": "y3-deep-learning-foundations-2",
+            "text": "Loss functions, optimizers (SGD, Adam, RMSprop)"
+          },
+          {
+            "id": "y3-deep-learning-foundations-3",
+            "text": "Regularization: dropout, batch normalization, L1/L2"
+          },
+          {
+            "id": "y3-deep-learning-foundations-4",
+            "text": "Frameworks: TensorFlow/Keras, PyTorch"
+          }
+        ]
+      },
+      {
+        "name": "Computer Vision",
+        "topics": [
+          {
+            "id": "y3-computer-vision-1",
+            "text": "CNNs: convolution, pooling, architectures (LeNet, AlexNet, VGG, ResNet, Inception, EfficientNet)"
+          },
+          {
+            "id": "y3-computer-vision-2",
+            "text": "Object detection: YOLO, Faster R-CNN, SSD"
+          },
+          {
+            "id": "y3-computer-vision-3",
+            "text": "Image segmentation: U-Net, Mask R-CNN"
+          },
+          {
+            "id": "y3-computer-vision-4",
+            "text": "Transfer learning, data augmentation"
+          }
+        ]
+      },
+      {
+        "name": "NLP",
+        "topics": [
+          {
+            "id": "y3-nlp-1",
+            "text": "Text preprocessing: tokenization, stemming, lemmatization"
+          },
+          {
+            "id": "y3-nlp-2",
+            "text": "Word embeddings: Word2Vec, GloVe, FastText"
+          },
+          {
+            "id": "y3-nlp-3",
+            "text": "Sequence models: RNN, LSTM, GRU"
+          },
+          {
+            "id": "y3-nlp-4",
+            "text": "Attention mechanism, Transformers (architecture deep dive)"
+          },
+          {
+            "id": "y3-nlp-5",
+            "text": "Pretrained models: BERT, GPT family, T5 — fine-tuning basics"
+          },
+          {
+            "id": "y3-nlp-6",
+            "text": "Hugging Face ecosystem"
+          }
+        ]
+      },
+      {
+        "name": "Other ML Areas",
+        "topics": [
+          {
+            "id": "y3-other-ml-areas-1",
+            "text": "Reinforcement Learning basics: MDP, Q-learning, policy gradients, DQN"
+          },
+          {
+            "id": "y3-other-ml-areas-2",
+            "text": "Generative models: Autoencoders, VAEs, GANs, intro to Diffusion models"
+          }
+        ]
+      },
+      {
+        "name": "MLOps & Deployment",
+        "topics": [
+          {
+            "id": "y3-mlops-deployment-1",
+            "text": "Model deployment: Flask/FastAPI, Streamlit"
+          },
+          {
+            "id": "y3-mlops-deployment-2",
+            "text": "Docker basics, cloud basics (AWS/GCP/Azure — S3, EC2, SageMaker equivalents)"
+          },
+          {
+            "id": "y3-mlops-deployment-3",
+            "text": "Model versioning, MLflow"
+          },
+          {
+            "id": "y3-mlops-deployment-4",
+            "text": "CI/CD basics for ML"
+          }
+        ]
+      },
+      {
+        "name": "Big Data (optional)",
+        "topics": [
+          {
+            "id": "y3-big-data-optional-1",
+            "text": "Hadoop/Spark basics"
+          },
+          {
+            "id": "y3-big-data-optional-2",
+            "text": "Distributed computing concepts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "year": 4,
+    "title": "Advanced Topics + Real-World Application",
+    "categories": [
+      {
+        "name": "Advanced Deep Learning",
+        "topics": [
+          {
+            "id": "y4-advanced-deep-learning-1",
+            "text": "Transformer architectures deep-dive (self-attention, multi-head attention, positional encoding)"
+          },
+          {
+            "id": "y4-advanced-deep-learning-2",
+            "text": "LLMs: architecture, training, fine-tuning (LoRA, QLoRA, PEFT), RAG systems"
+          },
+          {
+            "id": "y4-advanced-deep-learning-3",
+            "text": "Prompt engineering"
+          },
+          {
+            "id": "y4-advanced-deep-learning-4",
+            "text": "Vector databases (Pinecone, FAISS, Chroma) and embeddings for search/retrieval"
+          },
+          {
+            "id": "y4-advanced-deep-learning-5",
+            "text": "Multimodal models (vision + language)"
+          }
+        ]
+      },
+      {
+        "name": "Advanced Topics",
+        "topics": [
+          {
+            "id": "y4-advanced-topics-1",
+            "text": "Explainable AI (XAI): SHAP, LIME"
+          },
+          {
+            "id": "y4-advanced-topics-2",
+            "text": "AI Ethics, fairness, bias in ML"
+          },
+          {
+            "id": "y4-advanced-topics-3",
+            "text": "Time series forecasting: ARIMA, Prophet, LSTM for time series"
+          },
+          {
+            "id": "y4-advanced-topics-4",
+            "text": "Graph Neural Networks (intro)"
+          },
+          {
+            "id": "y4-advanced-topics-5",
+            "text": "Edge AI / model optimization: quantization, pruning, distillation, ONNX, TensorRT"
+          }
+        ]
+      },
+      {
+        "name": "MLOps Advanced",
+        "topics": [
+          {
+            "id": "y4-mlops-advanced-1",
+            "text": "Kubernetes basics for ML"
+          },
+          {
+            "id": "y4-mlops-advanced-2",
+            "text": "Model monitoring, drift detection"
+          },
+          {
+            "id": "y4-mlops-advanced-3",
+            "text": "End-to-end ML pipelines (Airflow, Kubeflow)"
+          },
+          {
+            "id": "y4-mlops-advanced-4",
+            "text": "A/B testing for ML systems"
+          }
+        ]
+      },
+      {
+        "name": "System Design",
+        "topics": [
+          {
+            "id": "y4-system-design-1",
+            "text": "ML system design (recommendation systems, search ranking, fraud detection case studies)"
+          },
+          {
+            "id": "y4-system-design-2",
+            "text": "Scalable architecture basics"
+          }
+        ]
+      },
+      {
+        "name": "Capstone / Portfolio",
+        "topics": [
+          {
+            "id": "y4-capstone-portfolio-1",
+            "text": "3-5 solid end-to-end projects (data → model → deployment → monitoring)"
+          },
+          {
+            "id": "y4-capstone-portfolio-2",
+            "text": "Kaggle competitions"
+          },
+          {
+            "id": "y4-capstone-portfolio-3",
+            "text": "Research paper reading habit (start with foundational papers: \"Attention is All You Need,\" ResNet, etc.)"
+          },
+          {
+            "id": "y4-capstone-portfolio-4",
+            "text": "Open-source contributions"
+          },
+          {
+            "id": "y4-capstone-portfolio-5",
+            "text": "Resume + interview prep: ML system design interviews, coding rounds, ML theory questions"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+let state = null;
+let uiTab = 'today';
+let tickHandle = null;       // 1s ticker for running timer / resist countdown
+let addTaskDraft = '';
+
+/* ---------- date helpers ---------- */
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayStr() { return dateStr(new Date()); }
+function addDays(str, n) {
+  const d = new Date(str + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return dateStr(d);
+}
+function weekdayInitial(str) {
+  const d = new Date(str + 'T00:00:00');
+  return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()];
+}
+function daysBetween(fromStr, toStr) {
+  const a = new Date(fromStr + 'T00:00:00');
+  const b = new Date(toStr + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+function fmtHMS(totalSeconds) {
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = Math.floor(totalSeconds % 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+function fmtMMSS(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = Math.floor(totalSeconds % 60);
+  return pad(m) + ':' + pad(s);
+}
+function fmtHoursShort(totalSeconds) {
+  const hrs = totalSeconds / 3600;
+  return (Math.round(hrs * 10) / 10) + 'h';
+}
+
+/* ---------- level math ---------- */
+function xpForNextLevel(level) { return 100 + (level - 1) * 40; }
+function levelInfoFromXp(totalXp) {
+  let level = 1;
+  let remaining = totalXp;
+  while (remaining >= xpForNextLevel(level)) {
+    remaining -= xpForNextLevel(level);
+    level += 1;
+  }
+  return { level, xpIntoLevel: remaining, xpNeeded: xpForNextLevel(level) };
+}
+
+/* ---------- default data ---------- */
+function freshToday() {
+  return {
+    tasks: [],
+    morning: { wake: false, ready: false, start: false },
+    sessions: [],
+    resists: 0,
+    runningSession: null,
+    backlogCompletedToday: 0,
+  };
+}
+function defaultData() {
+  return {
+    why: '',
+    totalXp: 0,
+    streak: 0,
+    totalStudySeconds: 0,
+    totalResists: 0,
+    totalTasksCompleted: 0,
+    totalTopicsCompleted: 0,
+    lastDate: todayStr(),
+    today: freshToday(),
+    backlog: [], // { id, text, addedDate } — carried-forward incomplete tasks
+    resist: null, // { startTs } while a resist countdown is active
+    onboarded: false,
+    history: [], // { date, tasksTotal, tasksCompleted, morningComplete, studySeconds, bySubject, resists, metStreak }
+    syllabus: {}, // { [topicId]: { done: true, doneAt: 'YYYY-MM-DD' } }
+    newsCache: {}, // { [categoryId]: { articles: [...], fetchedAt: number } }
+    subjects: DEFAULT_SUBJECTS.slice(),
+    darkMode: false,
+    weeklyGoalHours: 10,
+    reminder: { enabled: false, time: '08:00', lastFiredDate: null },
+  };
+}
+
+/* ---------- storage (Firestore, keyed by logged-in user) ---------- */
+async function loadData() {
+  try {
+    const doc = await db.collection('questlog_users').doc(currentUser.uid).get();
+    if (doc.exists && doc.data().appState) return JSON.parse(doc.data().appState);
+    return null;
+  } catch (e) {
+    console.error('Load failed', e);
+    return null;
+  }
+}
+async function saveData() {
+  if (!currentUser) return;
+  try {
+    await db.collection('questlog_users').doc(currentUser.uid).set({
+      appState: JSON.stringify(state),
+      email: currentUser.email,
+      updatedAt: Date.now(),
+    });
+  } catch (e) {
+    console.error('Save failed', e);
+  }
+}
+
+/* ---------- day-summary helpers ---------- */
+function studySecondsFromSessions(sessions) {
+  return sessions.reduce((sum, s) => sum + s.durationSec, 0);
+}
+function bySubjectFromSessions(sessions) {
+  const map = {};
+  (state.subjects || DEFAULT_SUBJECTS).forEach(s => (map[s] = 0));
+  sessions.forEach(s => { map[s.subject] = (map[s.subject] || 0) + s.durationSec; });
+  return map;
+}
+function morningComplete(morning) {
+  return MORNING_ITEMS.every(item => morning[item.key]);
+}
+function dayMetStreak(daySnapshot) {
+  return daySnapshot.morningComplete && daySnapshot.studySeconds >= 3600;
+}
+
+/* ---------- rollover: archive finished days, reset today ---------- */
+function rolloverIfNeeded() {
+  let changed = false;
+  while (state.lastDate !== todayStr()) {
+    const finishedDate = state.lastDate;
+    const t = state.today;
+    const snapshot = {
+      date: finishedDate,
+      tasksTotal: t.tasks.length,
+      tasksCompleted: t.tasks.filter(x => x.done).length + t.backlogCompletedToday,
+      morningComplete: morningComplete(t.morning),
+      studySeconds: studySecondsFromSessions(t.sessions),
+      bySubject: bySubjectFromSessions(t.sessions),
+      resists: t.resists,
+    };
+    snapshot.metStreak = dayMetStreak(snapshot);
+    state.streak = snapshot.metStreak ? state.streak + 1 : 0;
+    state.history.push(snapshot);
+    if (state.history.length > 120) state.history.shift();
+
+    // carry incomplete tasks forward into the backlog
+    t.tasks.filter(x => !x.done).forEach(task => {
+      state.backlog.push({ id: task.id, text: task.text, addedDate: task.addedDate || finishedDate });
+    });
+
+    const nextDate = addDays(finishedDate, 1);
+    state.lastDate = nextDate;
+    state.today = freshToday();
+    changed = true;
+  }
+  return changed;
+}
+
+/* ---------- XP award (returns whether a level-up happened) ---------- */
+function awardXp(amount) {
+  const before = levelInfoFromXp(state.totalXp).level;
+  state.totalXp += amount;
+  const after = levelInfoFromXp(state.totalXp).level;
+  return after > before ? after : null;
+}
+
+/* ---------- actions ---------- */
+function addTask(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  state.today.tasks.push({ id: 'tk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), text: trimmed, done: false, addedDate: todayStr() });
+}
+function completeTask(id) {
+  const task = state.today.tasks.find(x => x.id === id);
+  if (!task || task.done) return null;
+  task.done = true;
+  state.totalTasksCompleted += 1;
+  return awardXp(XP_TASK);
+}
+function deleteTask(id, source) {
+  if (source === 'backlog') {
+    const idx = state.backlog.findIndex(x => x.id === id);
+    if (idx === -1) return false;
+    state.backlog.splice(idx, 1);
+    return true;
+  }
+  const idx = state.today.tasks.findIndex(x => x.id === id);
+  if (idx === -1 || state.today.tasks[idx].done) return false;
+  state.today.tasks.splice(idx, 1);
+  return true;
+}
+function completeBacklogTask(id) {
+  const idx = state.backlog.findIndex(x => x.id === id);
+  if (idx === -1) return null;
+  state.backlog.splice(idx, 1);
+  state.totalTasksCompleted += 1;
+  state.today.backlogCompletedToday += 1;
+  return awardXp(XP_TASK);
+}
+function toggleMorning(key) {
+  state.today.morning[key] = !state.today.morning[key];
+}
+function startSession(subject) {
+  state.today.runningSession = { subject, startTs: Date.now() };
+}
+function stopSession() {
+  const running = state.today.runningSession;
+  if (!running) return { counted: false };
+  const durationSec = Math.round((Date.now() - running.startTs) / 1000);
+  const finished = running;
+  state.today.runningSession = null;
+  if (durationSec < MIN_SESSION_SECONDS) {
+    return { counted: false, durationSec };
+  }
+  state.today.sessions.push({
+    subject: finished.subject,
+    startTs: finished.startTs,
+    endTs: Date.now(),
+    durationSec,
+  });
+  state.totalStudySeconds += durationSec;
+  const xpGained = Math.round((durationSec / 60) * XP_PER_MINUTE);
+  const levelUp = awardXp(xpGained);
+  return { counted: true, durationSec, xpGained, levelUp };
+}
+function startResist() {
+  state.resist = { startTs: Date.now() };
+}
+function cancelResist() {
+  state.resist = null;
+}
+function completeResist() {
+  state.resist = null;
+  state.today.resists += 1;
+  state.totalResists += 1;
+  return awardXp(XP_RESIST);
+}
+/* ---------- editable focus-timer subjects ---------- */
+function addSubject(name) {
+  const trimmed = (name || '').trim();
+  if (!trimmed) return false;
+  if (!state.subjects) state.subjects = DEFAULT_SUBJECTS.slice();
+  if (state.subjects.includes(trimmed)) return false;
+  state.subjects.push(trimmed);
+  return true;
+}
+function renameSubject(oldName, newName) {
+  const trimmed = (newName || '').trim();
+  if (!trimmed) return false;
+  const idx = state.subjects.indexOf(oldName);
+  if (idx === -1 || state.subjects.includes(trimmed)) return false;
+  state.subjects[idx] = trimmed;
+  if (selectedSubject === oldName) selectedSubject = trimmed;
+  return true;
+}
+function removeSubject(name) {
+  if (state.subjects.length <= 1) return false; // always keep at least one
+  const idx = state.subjects.indexOf(name);
+  if (idx === -1) return false;
+  state.subjects.splice(idx, 1);
+  if (selectedSubject === name) selectedSubject = state.subjects[0];
+  return true;
+}
+
+function toggleTopic(id) {
+  const current = state.syllabus[id];
+  if (current && current.done) {
+    delete state.syllabus[id];
+    state.totalTopicsCompleted = Math.max(0, state.totalTopicsCompleted - 1);
+    state.totalXp = Math.max(0, state.totalXp - XP_TOPIC);
+    return null;
+  }
+  state.syllabus[id] = { done: true, doneAt: todayStr() };
+  state.totalTopicsCompleted += 1;
+  return awardXp(XP_TOPIC);
+}
+
+/* ---------- syllabus progress helpers ---------- */
+function allTopics() {
+  const out = [];
+  SYLLABUS.forEach(y => y.categories.forEach(c => c.topics.forEach(t => out.push(t))));
+  return out;
+}
+function topicDone(id) { return !!(state.syllabus[id] && state.syllabus[id].done); }
+function categoryProgress(cat) {
+  const total = cat.topics.length;
+  const done = cat.topics.filter(t => topicDone(t.id)).length;
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function yearProgress(year) {
+  const topics = year.categories.flatMap(c => c.topics);
+  const total = topics.length;
+  const done = topics.filter(t => topicDone(t.id)).length;
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function overallSyllabusProgress() {
+  const topics = allTopics();
+  const total = topics.length;
+  const done = topics.filter(t => topicDone(t.id)).length;
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function currentFocusYear() {
+  for (const y of SYLLABUS) {
+    const p = yearProgress(y);
+    if (p.pct < 100) return y;
+  }
+  return SYLLABUS[SYLLABUS.length - 1];
+}
+
+/* ---------- daily news: fetch (via Netlify function) + Firestore cache ---------- */
+async function getNewsForCategory(catId, forceRefresh) {
+  const cat = NEWS_CATEGORIES.find(c => c.id === catId);
+  if (!cat) return { articles: [], error: 'Unknown category' };
+
+  const cached = state.newsCache[catId];
+  const isFresh = cached && (Date.now() - cached.fetchedAt) < NEWS_STALE_MS;
+  if (isFresh && !forceRefresh) {
+    return { articles: cached.articles, fromCache: true };
+  }
+
+  try {
+    const qs = new URLSearchParams(cat.params).toString();
+    const res = await fetch(`/.netlify/functions/news?${qs}`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `Request failed (${res.status})`);
+    }
+    const data = await res.json();
+    const articles = (data.results || []).map(a => ({
+      title: a.title,
+      description: a.description,
+      image: a.image_url,
+      link: a.link,
+      source: a.source_name || a.source_id,
+      pubDate: a.pubDate,
+    }));
+    state.newsCache[catId] = { articles, fetchedAt: Date.now() };
+    await saveData();
+    return { articles, fromCache: false };
+  } catch (e) {
+    console.error('News fetch failed', e);
+    // fall back to whatever we had cached, even if stale, rather than showing nothing
+    if (cached) return { articles: cached.articles, fromCache: true, error: e.message };
+    return { articles: [], error: e.message };
+  }
+}
+
+/* ---------- weekly view data (last 7 days incl. today) ---------- */
+function lastNDaysSnapshots(n) {
+  const hist = state.history.slice(-1 * (n - 1));
+  const todaySnapshot = {
+    date: state.lastDate,
+    tasksTotal: state.today.tasks.length,
+    tasksCompleted: state.today.tasks.filter(x => x.done).length,
+    morningComplete: morningComplete(state.today.morning),
+    studySeconds: studySecondsFromSessions(state.today.sessions),
+    bySubject: bySubjectFromSessions(state.today.sessions),
+    resists: state.today.resists,
+    isToday: true,
+  };
+  const arr = hist.concat([todaySnapshot]);
+  while (arr.length < n) {
+    const firstDate = arr.length ? arr[0].date : state.lastDate;
+    arr.unshift({ date: addDays(firstDate, -1), tasksTotal: 0, tasksCompleted: 0, morningComplete: false, studySeconds: 0, bySubject: {}, resists: 0 });
+  }
+  return arr;
+}
+
+/* ===================== QuestLog — UI layer ===================== */
+
+let settingsOpen = false;
+let selectedSubject = 'DSA';
+let whyDraft = '';
+let expandedYears = null; // Set of year numbers, lazily initialized once state loads
+let selectedNewsCategory = NEWS_CATEGORIES[0].id;
+let newsLoading = false;
+let newsError = null;
+let newsArticlesInView = [];
+let authMode = 'login'; // 'login' | 'signup'
+let authError = '';
+let authBusy = false;
+let deferredInstallPrompt = null;
+let syllabusSearchQuery = '';
+let reminderCheckHandle = null;
+let subjectsEditOpen = false;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function niceDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+}
+function shortDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/* ---------- signature element: the orbit dial ---------- */
+function renderOrbitDial(info) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(1, info.xpIntoLevel / info.xpNeeded));
+  const offset = c * (1 - pct);
+  let ticks = '';
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 30) * (Math.PI / 180);
+    const inner = 44, outer = i % 3 === 0 ? 38 : 41;
+    const x1 = 60 + inner * Math.sin(angle), y1 = 60 - inner * Math.cos(angle);
+    const x2 = 60 + outer * Math.sin(angle), y2 = 60 - outer * Math.cos(angle);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="dial-tick" />`;
+  }
+  return `
+  <svg viewBox="0 0 120 120" class="orbit-dial" role="img" aria-label="Level ${info.level}, ${info.xpIntoLevel} of ${info.xpNeeded} XP to next level">
+    ${ticks}
+    <circle cx="60" cy="60" r="${r}" class="dial-track" />
+    <circle cx="60" cy="60" r="${r}" class="dial-progress" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+    <text x="60" y="56" text-anchor="middle" class="dial-level">${info.level}</text>
+    <text x="60" y="74" text-anchor="middle" class="dial-label">LEVEL</text>
+  </svg>`;
+}
+
+/* ---------- signature element: the ascent sparkline ---------- */
+function renderSparkline(days) {
+  const w = 300, h = 64, pad = 8;
+  const minutesArr = days.map(d => d.studySeconds / 60);
+  const max = Math.max(1, ...minutesArr);
+  const stepX = (w - pad * 2) / (days.length - 1);
+  const pts = minutesArr.map((m, i) => {
+    const x = pad + i * stepX;
+    const y = h - pad - (m / max) * (h - pad * 2);
+    return [x, y];
+  });
+  const path = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const dots = pts.map((p, i) => {
+    const isToday = days[i].isToday;
+    return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${isToday ? 4 : 3}" class="${isToday ? 'spark-dot-today' : 'spark-dot'}" />`;
+  }).join('');
+  const labels = days.map(d => `<span class="${d.isToday ? 'spark-label-today' : ''}">${weekdayInitial(d.date)}</span>`).join('');
+  return `
+    <svg viewBox="0 0 ${w} ${h}" class="sparkline" preserveAspectRatio="none">
+      <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" class="spark-baseline" />
+      <path d="${path}" class="spark-path" fill="none" />
+      ${dots}
+    </svg>
+    <div class="spark-labels">${labels}</div>`;
+}
+
+/* ---------- header + nav ---------- */
+function renderHeader() {
+  return `
+  <header class="app-header">
+    <div>
+      <div class="eyebrow">FIELD LOG</div>
+      <h1 class="wordmark">QuestLog</h1>
+    </div>
+    <button class="icon-btn" data-action="open-settings" aria-label="Edit your Why and settings">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-2-3.4-2.2.9a7.7 7.7 0 0 0-2.6-1.5L14.1 2h-4l-.4 2.4a7.7 7.7 0 0 0-2.6 1.5l-2.2-.9-2 3.4L4.6 10a7.6 7.6 0 0 0 0 3l-1.9 1.5 2 3.4 2.2-.9c.77.66 1.65 1.17 2.6 1.5l.4 2.5h4l.4-2.5a7.7 7.7 0 0 0 2.6-1.5l2.2.9 2-3.4-1.9-1.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </button>
+  </header>`;
+}
+
+function renderBottomNav() {
+  const tabs = [
+    { id: 'today', label: 'Today' },
+    { id: 'syllabus', label: 'Syllabus' },
+    { id: 'news', label: 'News' },
+    { id: 'stats', label: 'Stats' },
+    { id: 'history', label: 'History' },
+  ];
+  return `
+  <nav class="bottom-nav">
+    ${tabs.map(t => `<button class="nav-btn ${uiTab === t.id ? 'active' : ''}" data-action="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+  </nav>`;
+}
+
+function renderFloatingResist() {
+  return `
+  <button class="fab-resist" data-action="open-resist">
+    <span class="fab-dot"></span> Resist the Urge
+  </button>`;
+}
+
+/* ---------- reusable progress bar ---------- */
+function renderBar(pct, tone) {
+  return `<div class="bar-track"><div class="bar-fill ${tone || ''}" style="width:${pct}%"></div></div>`;
+}
+
+/* ---------- Syllabus tab ---------- */
+function renderSyllabus() {
+  if (!expandedYears) {
+    expandedYears = new Set([currentFocusYear().year]);
+  }
+  const overall = overallSyllabusProgress();
+  const query = syllabusSearchQuery.trim().toLowerCase();
+  const searching = query.length > 0;
+
+  const yearsHtml = SYLLABUS.map(year => {
+    const yp = yearProgress(year);
+    const categoriesRaw = year.categories.map(cat => {
+      const matchingTopics = searching
+        ? cat.topics.filter(t => t.text.toLowerCase().includes(query) || cat.name.toLowerCase().includes(query))
+        : cat.topics;
+      return { cat, matchingTopics };
+    }).filter(c => !searching || c.matchingTopics.length > 0);
+
+    if (searching && categoriesRaw.length === 0) return ''; // whole year has no matches, hide it
+
+    const isOpen = searching ? true : expandedYears.has(year.year);
+    const categoriesHtml = categoriesRaw.map(({ cat, matchingTopics }) => {
+      const cp = categoryProgress(cat);
+      const topicsHtml = matchingTopics.map(topic => {
+        const done = topicDone(topic.id);
+        return `
+        <li class="topic-row ${done ? 'done' : ''}">
+          <button class="topic-check" data-action="toggle-topic" data-id="${topic.id}" aria-label="${done ? 'Mark not learned' : 'Mark learned'}">
+            ${done ? '<svg viewBox="0 0 16 16" width="11" height="11"><path d="M2 8.5 6 12l8-8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+          </button>
+          <span class="topic-text">${escapeHtml(topic.text)}</span>
+        </li>`;
+      }).join('');
+      return `
+      <div class="category-block">
+        <div class="category-head">
+          <span class="category-name">${escapeHtml(cat.name)}</span>
+          <span class="category-count mono">${cp.done}/${cp.total}</span>
+        </div>
+        <ul class="topic-list">${topicsHtml}</ul>
+      </div>`;
+    }).join('');
+
+    return `
+    <div class="year-block">
+      <button class="year-head" data-action="toggle-year" data-year="${year.year}" ${searching ? 'disabled' : ''}>
+        <div class="year-head-top">
+          <span class="year-title">Year ${year.year} — ${escapeHtml(year.title)}</span>
+          ${searching ? '' : `<span class="year-chevron ${isOpen ? 'open' : ''}">▾</span>`}
+        </div>
+        <div class="year-progress-row">
+          ${renderBar(yp.pct)}
+          <span class="year-pct mono">${yp.pct}%</span>
+        </div>
+      </button>
+      ${isOpen ? `<div class="year-body">${categoriesHtml}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const noMatches = searching && !yearsHtml.trim();
+
+  return `
+  <section class="card syllabus-overview">
+    <h2 class="card-title">4-Year Syllabus Tracker</h2>
+    <div class="syllabus-overall-row">
+      ${renderBar(overall.pct, 'gold')}
+      <span class="mono syllabus-overall-pct">${overall.pct}%</span>
+    </div>
+    <div class="syllabus-overall-sub">${overall.done} / ${overall.total} topics learned</div>
+    <input type="text" id="syllabusSearchInput" class="syllabus-search" placeholder="Search topics — e.g. transformers, SQL, DP…" value="${escapeHtml(syllabusSearchQuery)}" />
+  </section>
+  ${noMatches ? `<section class="card"><div class="empty-row">No topics match "${escapeHtml(syllabusSearchQuery)}".</div></section>` : yearsHtml}
+  `;
+}
+
+
+/* ---------- auth screens ---------- */
+/* ---------- dark mode ---------- */
+function applyDarkMode() {
+  document.body.classList.toggle('dark', !!state.darkMode);
+}
+
+/* ---------- PWA install ---------- */
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+function installButtonMarkup() {
+  if (isStandaloneMode()) return `<span class="pref-hint">Installed ✓</span>`;
+  if (deferredInstallPrompt) return `<button class="btn btn-primary btn-small" data-action="install-app">Install</button>`;
+  if (isIOS()) return `<span class="pref-hint">Share icon → Add to Home Screen</span>`;
+  return `<span class="pref-hint">Browser menu → Install app</span>`;
+}
+
+/* ---------- data export ---------- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `questlog-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- daily reminder (only fires while app is open) ---------- */
+function checkReminderTick() {
+  if (!state || !state.reminder || !state.reminder.enabled) return;
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const current = `${hh}:${mm}`;
+  const today = todayStr();
+  if (current === state.reminder.time && state.reminder.lastFiredDate !== today) {
+    state.reminder.lastFiredDate = today;
+    saveData();
+    try {
+      new Notification('QuestLog', {
+        body: "Morning routine + today's quests are waiting.",
+        icon: './icons/icon-192.png',
+      });
+    } catch (e) { /* notifications not supported here */ }
+  }
+}
+
+function friendlyAuthError(err) {
+  const code = err && err.code;
+  const map = {
+    'auth/email-already-in-use': "That email already has an account — try logging in instead.",
+    'auth/invalid-email': "That doesn't look like a valid email address.",
+    'auth/weak-password': "Password should be at least 6 characters.",
+    'auth/user-not-found': "No account found with that email.",
+    'auth/wrong-password': "Email or password is incorrect.",
+    'auth/invalid-credential': "Email or password is incorrect.",
+    'auth/too-many-requests': "Too many attempts — wait a bit and try again.",
+    'auth/network-request-failed': "Network error — check your connection.",
+  };
+  return map[code] || (err && err.message) || 'Something went wrong.';
+}
+
+function renderLoadingScreen() {
+  document.getElementById('app').innerHTML = `
+  <div class="auth-screen">
+    <div class="auth-card">
+      <div class="eyebrow">FIELD LOG</div>
+      <h1 class="wordmark">QuestLog</h1>
+      <p class="auth-sub">Loading…</p>
+    </div>
+  </div>`;
+}
+
+function renderAuthScreen() {
+  const root = document.getElementById('app');
+  root.innerHTML = `
+  <div class="auth-screen">
+    <div class="auth-card">
+      <div class="eyebrow">FIELD LOG</div>
+      <h1 class="wordmark">QuestLog</h1>
+      <p class="auth-sub">${authMode === 'login' ? 'Log in to pick up where you left off.' : 'Create an account — it syncs everywhere you log in.'}</p>
+      <form id="authForm" class="auth-form">
+        <input type="email" id="authEmail" placeholder="Email" autocomplete="email" required />
+        <input type="password" id="authPassword" placeholder="Password (min 6 characters)" autocomplete="${authMode === 'login' ? 'current-password' : 'new-password'}" minlength="6" required />
+        ${authError ? `<div class="auth-error">${escapeHtml(authError)}</div>` : ''}
+        <button type="submit" class="btn btn-primary auth-submit" ${authBusy ? 'disabled' : ''}>
+          ${authBusy ? 'Please wait…' : (authMode === 'login' ? 'Log In' : 'Create Account')}
+        </button>
+      </form>
+      <div class="auth-switch">
+        ${authMode === 'login'
+          ? `New here? <button data-action="switch-auth-mode" data-mode="signup">Create an account</button>`
+          : `Already have an account? <button data-action="switch-auth-mode" data-mode="login">Log in</button>`}
+      </div>
+      ${authMode === 'login' ? `<button type="button" class="auth-forgot" data-action="forgot-password">Forgot password?</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderToday() {
+  const info = levelInfoFromXp(state.totalXp);
+  const t = state.today;
+  const today = todayStr();
+  const tasksHtml = t.tasks.length
+    ? t.tasks.map(task => `
+      <li class="task-row ${task.done ? 'done' : ''}">
+        <button class="task-check" data-action="complete-task" data-id="${task.id}" ${task.done ? 'disabled' : ''} aria-label="${task.done ? 'Completed' : 'Mark complete'}">
+          ${task.done ? '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M2 8.5 6 12l8-8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+        </button>
+        <span class="task-text">${escapeHtml(task.text)}</span>
+        ${task.done ? '<span class="task-xp">+' + XP_TASK + '</span>' : `<button class="task-delete" data-action="delete-task" data-id="${task.id}" data-source="today" aria-label="Delete quest">✕</button>`}
+      </li>`).join('')
+    : `<li class="empty-row">No quests yet — add something small you can start in under two minutes.</li>`;
+
+  const backlogHtml = state.backlog.length
+    ? state.backlog.map(item => {
+        const age = daysBetween(item.addedDate, today);
+        return `
+      <li class="task-row backlog-row">
+        <button class="task-check" data-action="complete-backlog-task" data-id="${item.id}" aria-label="Mark complete">
+        </button>
+        <span class="task-text">${escapeHtml(item.text)}</span>
+        <span class="backlog-age">${age <= 0 ? 'today' : age + 'd old'}</span>
+        <button class="task-delete" data-action="delete-task" data-id="${item.id}" data-source="backlog" aria-label="Delete quest">✕</button>
+      </li>`;
+      }).join('')
+    : '';
+
+  const morningHtml = MORNING_ITEMS.map(item => `
+    <button class="morning-item ${t.morning[item.key] ? 'done' : ''}" data-action="toggle-morning" data-key="${item.key}">
+      <span class="morning-check">${t.morning[item.key] ? '✓' : ''}</span>
+      <span>${item.label}</span>
+    </button>`).join('');
+
+  const running = t.runningSession;
+  const subjectButtons = (state.subjects || DEFAULT_SUBJECTS).map(s => `
+    <button class="subject-chip ${selectedSubject === s ? 'active' : ''}" data-action="select-subject" data-subject="${s}" ${running ? 'disabled' : ''}>${s}</button>`).join('');
+
+  const timerBlock = running
+    ? `<div class="timer-display" id="timerDisplay">${fmtMMSS(Math.floor((Date.now() - running.startTs) / 1000))}</div>
+       <div class="timer-subject">Studying ${escapeHtml(running.subject)}</div>
+       <button class="btn btn-stop" data-action="stop-session">Stop session</button>`
+    : `<div class="timer-display idle">00:00</div>
+       <button class="btn btn-start" data-action="start-session">Start session</button>`;
+
+  const overall = overallSyllabusProgress();
+  const focusYear = currentFocusYear();
+  const focusYearProgress = yearProgress(focusYear);
+
+  return `
+  <section class="card dial-card">
+    <div class="dial-wrap">${renderOrbitDial(info)}</div>
+    <div class="dial-side">
+      <div class="xp-line"><span class="mono">${state.totalXp}</span> total XP</div>
+      <div class="xp-line">${info.xpIntoLevel} / ${info.xpNeeded} to Level ${info.level + 1}</div>
+      <div class="streak-badge">🔥 ${state.streak} day streak</div>
+      <div class="streak-req">Needs: morning routine + 60+ min studied</div>
+    </div>
+  </section>
+
+  <button class="card syllabus-summary-card" data-action="tab" data-tab="syllabus">
+    <div class="syllabus-summary-top">
+      <span class="card-title" style="margin:0">Syllabus Progress</span>
+      <span class="mono">${overall.pct}%</span>
+    </div>
+    ${renderBar(overall.pct, 'gold')}
+    <div class="syllabus-summary-sub">Year ${focusYear.year} — ${escapeHtml(focusYear.title)} · ${focusYearProgress.done}/${focusYearProgress.total} topics</div>
+  </button>
+
+  ${state.backlog.length ? `
+  <section class="card backlog-card">
+    <h2 class="card-title">Backlog <span class="backlog-count mono">${state.backlog.length}</span></h2>
+    <ul class="task-list">${backlogHtml}</ul>
+  </section>` : ''}
+
+  <section class="card">
+    <h2 class="card-title">Morning Routine</h2>
+    <div class="morning-list">${morningHtml}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Today's Quests</h2>
+    <ul class="task-list">${tasksHtml}</ul>
+    <form class="add-task-form" data-action="add-task-form">
+      <input type="text" id="taskInput" placeholder="Add a quest — keep it small" autocomplete="off" />
+      <button type="submit" class="btn-add">Add</button>
+    </form>
+  </section>
+
+  <section class="card timer-card">
+    <div class="timer-card-head">
+      <h2 class="card-title" style="margin:0">Focus Timer</h2>
+      <button class="icon-btn-small" data-action="open-subjects-editor" aria-label="Edit subjects">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="subject-row">${subjectButtons}</div>
+    <div class="timer-block">${timerBlock}</div>
+  </section>
+  `;
+}
+
+/* ---------- Stats tab ---------- */
+function renderStats() {
+  const info = levelInfoFromXp(state.totalXp);
+  const t = state.today;
+  const todaySeconds = studySecondsFromSessions(t.sessions);
+  const bySubject = bySubjectFromSessions(t.sessions);
+  const tasksCompletedToday = t.tasks.filter(x => x.done).length + t.backlogCompletedToday;
+
+  const subjectRows = (state.subjects || DEFAULT_SUBJECTS).filter(s => bySubject[s] > 0).map(s => `
+    <div class="subject-stat-row"><span>${s}</span><span class="mono">${fmtHMS(bySubject[s])}</span></div>`).join('')
+    || `<div class="empty-row small">No focus sessions logged yet today.</div>`;
+
+  const days = lastNDaysSnapshots(7);
+  const totalWeekSeconds = days.reduce((sum, d) => sum + d.studySeconds, 0);
+  const totalWeekResists = days.reduce((sum, d) => sum + d.resists, 0);
+  const bestDay = days.reduce((best, d) => (d.studySeconds > best.studySeconds ? d : best), days[0]);
+
+  return `
+  <section class="card">
+    <h2 class="card-title">Today</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num mono">${fmtHMS(todaySeconds)}</div><div class="stat-label">Study time</div></div>
+      <div class="stat-box"><div class="stat-num mono">${tasksCompletedToday}</div><div class="stat-label">Tasks done</div></div>
+      <div class="stat-box"><div class="stat-num mono">${t.resists}</div><div class="stat-label">Urges resisted</div></div>
+    </div>
+    <div class="subject-stat-list">${subjectRows}</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">All-Time</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num mono">${info.level}</div><div class="stat-label">Level</div></div>
+      <div class="stat-box"><div class="stat-num mono">${state.totalXp}</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-box"><div class="stat-num mono">${state.streak}</div><div class="stat-label">Day streak</div></div>
+      <div class="stat-box"><div class="stat-num mono">${fmtHoursShort(state.totalStudySeconds)}</div><div class="stat-label">Lifetime study</div></div>
+      <div class="stat-box"><div class="stat-num mono">${state.totalResists}</div><div class="stat-label">Lifetime resists</div></div>
+      <div class="stat-box"><div class="stat-num mono">${state.totalTasksCompleted}</div><div class="stat-label">Quests completed</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Syllabus by Year</h2>
+    ${SYLLABUS.map(y => {
+      const yp = yearProgress(y);
+      return `
+      <div class="year-stat-row">
+        <div class="year-stat-label">Year ${y.year} — ${escapeHtml(y.title)} <span class="mono">${yp.done}/${yp.total}</span></div>
+        ${renderBar(yp.pct)}
+      </div>`;
+    }).join('')}
+    <div class="empty-row small" style="padding-top:8px">${state.totalTopicsCompleted} topics learned overall · +${XP_TOPIC} XP each</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Last 7 Days</h2>
+    <div class="sparkline-wrap">${renderSparkline(days)}</div>
+    <div class="week-summary">
+      <div><span class="mono">${fmtHoursShort(totalWeekSeconds)}</span> studied</div>
+      <div>Best day: <span class="mono">${shortDate(bestDay.date)}</span></div>
+      <div><span class="mono">${totalWeekResists}</span> urges resisted</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Weekly Study Goal</h2>
+    <div class="goal-row">
+      ${renderBar(Math.min(100, Math.round((totalWeekSeconds / 3600 / Math.max(1, state.weeklyGoalHours)) * 100)), 'gold')}
+      <span class="mono goal-fraction">${Math.round((totalWeekSeconds / 3600) * 10) / 10}/${state.weeklyGoalHours}h</span>
+    </div>
+    <div class="goal-edit-row">
+      <span>Goal for this week</span>
+      <input type="number" id="weeklyGoalInput" class="goal-input" min="1" max="100" value="${state.weeklyGoalHours}" /> <span class="pref-hint">hours</span>
+    </div>
+  </section>
+  `;
+}
+
+/* ---------- History tab ---------- */
+/* ---------- News tab ---------- */
+function renderNews() {
+  const worldCats = NEWS_CATEGORIES.filter(c => c.group === 'World');
+  const indiaCats = NEWS_CATEGORIES.filter(c => c.group === 'India');
+  const chipsFor = (cats) => cats.map(c => `
+    <button class="news-chip ${selectedNewsCategory === c.id ? 'active' : ''}" data-action="select-news-category" data-cat="${c.id}">${escapeHtml(c.label)}</button>`).join('');
+
+  let body;
+  if (newsLoading) {
+    body = `<div class="news-status">Loading fresh headlines…</div>`;
+  } else if (newsError && newsArticlesInView.length === 0) {
+    body = `<div class="news-status news-error">Couldn't load news — ${escapeHtml(newsError)}</div>`;
+  } else if (newsArticlesInView.length === 0) {
+    body = `<div class="news-status">No articles found for this category right now.</div>`;
+  } else {
+    body = newsArticlesInView.map(a => `
+      <a class="news-card" href="${a.link || '#'}" target="_blank" rel="noopener noreferrer">
+        ${a.image ? `<img class="news-image" src="${a.image}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+        <div class="news-body">
+          <div class="news-title">${escapeHtml(a.title || 'Untitled')}</div>
+          ${a.description ? `<div class="news-desc">${escapeHtml(a.description)}</div>` : ''}
+          <div class="news-meta">${escapeHtml(a.source || 'Unknown source')}${a.pubDate ? ' · ' + escapeHtml(String(a.pubDate).split(' ')[0]) : ''}</div>
+        </div>
+      </a>`).join('');
+  }
+
+  return `
+  <section class="card news-header-card">
+    <h2 class="card-title">Daily Brief</h2>
+    <div class="news-group-label">World</div>
+    <div class="news-chip-row">${chipsFor(worldCats)}</div>
+    <div class="news-group-label">India</div>
+    <div class="news-chip-row">${chipsFor(indiaCats)}</div>
+    <button class="btn btn-ghost news-refresh" data-action="refresh-news" ${newsLoading ? 'disabled' : ''}>Refresh this category</button>
+  </section>
+  <div class="news-list">${body}</div>
+  `;
+}
+
+async function loadNewsCategory(catId, forceRefresh) {
+  selectedNewsCategory = catId;
+  newsLoading = true;
+  newsError = null;
+  render();
+  const result = await getNewsForCategory(catId, forceRefresh);
+  newsArticlesInView = result.articles;
+  newsError = result.error || null;
+  newsLoading = false;
+  render();
+}
+
+function renderHistory() {
+  if (state.history.length === 0) {
+    return `<section class="card"><p class="empty-row">Your first finished day will show up here once today rolls over.</p></section>`;
+  }
+  const rows = state.history.slice().reverse().map(d => `
+    <div class="history-row">
+      <div class="history-date">${niceDate(d.date)}${d.metStreak ? ' <span class="pill pill-good">streak kept</span>' : ' <span class="pill">streak reset</span>'}</div>
+      <div class="history-meta">
+        <span>${d.tasksCompleted}/${d.tasksTotal} quests</span>
+        <span>${fmtHMS(d.studySeconds)} studied</span>
+        <span>${d.resists} resisted</span>
+        <span>${d.morningComplete ? 'Morning done' : 'Morning skipped'}</span>
+      </div>
+    </div>`).join('');
+  return `<section class="card history-card">${rows}</section>`;
+}
+
+/* ---------- Settings / onboarding modal ---------- */
+function renderSettingsModal() {
+  const isOnboarding = !state.onboarded;
+  return `
+  <div class="modal-backdrop" data-action="settings-backdrop">
+    <div class="modal" data-stop-close>
+      <h2 class="modal-title">${isOnboarding ? "Before you start" : "Your Why"}</h2>
+      <p class="modal-copy">${isOnboarding
+        ? "Write one true sentence about why you're doing this. You'll see it every time you resist an urge — it should sound like you, not a poster."
+        : "This is what you'll see during a resist countdown. Make it honest."}</p>
+      <textarea id="whyInput" rows="3" placeholder="I'm doing this because…">${escapeHtml(state.why)}</textarea>
+      <div class="modal-actions">
+        ${isOnboarding ? `<button class="btn btn-ghost" data-action="skip-onboarding">Skip for now</button>` : `<button class="btn btn-ghost" data-action="close-settings">Cancel</button>`}
+        <button class="btn btn-primary" data-action="save-why">Save</button>
+      </div>
+      ${!isOnboarding ? `
+      <div class="settings-prefs">
+        <div class="pref-row">
+          <span>Dark mode</span>
+          <button class="toggle-switch ${state.darkMode ? 'on' : ''}" data-action="toggle-dark-mode" aria-label="Toggle dark mode"><span class="toggle-knob"></span></button>
+        </div>
+        <div class="pref-row">
+          <span>Daily reminder</span>
+          <button class="toggle-switch ${state.reminder.enabled ? 'on' : ''}" data-action="toggle-reminder" aria-label="Toggle daily reminder"><span class="toggle-knob"></span></button>
+        </div>
+        ${state.reminder.enabled ? `
+        <div class="pref-row pref-row-sub">
+          <span>Remind me at</span>
+          <input type="time" id="reminderTimeInput" value="${escapeHtml(state.reminder.time)}" />
+        </div>
+        <p class="pref-note">Only fires while the app (or installed app icon) is open in the background — not a guaranteed alert when it's fully closed.</p>` : ''}
+        <div class="pref-row">
+          <span>Install app</span>
+          ${installButtonMarkup()}
+        </div>
+        <button class="btn btn-ghost settings-export" data-action="export-data">Export my data (.json)</button>
+      </div>
+      <div class="settings-account">
+        <span class="settings-account-email mono">${escapeHtml(currentUser.email)}</span>
+        <button class="btn btn-ghost" data-action="logout">Log out</button>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------- Resist modal ---------- */
+function renderSubjectsEditorModal() {
+  const subjects = state.subjects || DEFAULT_SUBJECTS;
+  const rows = subjects.map(s => `
+    <div class="subject-edit-row">
+      <input type="text" class="subject-edit-input" data-subject-input="${escapeHtml(s)}" value="${escapeHtml(s)}" />
+      <button class="task-delete" data-action="remove-subject" data-subject="${escapeHtml(s)}" aria-label="Remove subject" ${subjects.length <= 1 ? 'disabled' : ''}>✕</button>
+    </div>`).join('');
+  return `
+  <div class="modal-backdrop" data-action="subjects-backdrop">
+    <div class="modal" data-stop-close>
+      <h2 class="modal-title">Edit Subjects</h2>
+      <p class="modal-copy">Rename, remove, or add the subjects that show up on your focus timer.</p>
+      <div class="subject-edit-list">${rows}</div>
+      <form class="add-task-form" data-action="add-subject-form">
+        <input type="text" id="newSubjectInput" placeholder="Add a subject" autocomplete="off" />
+        <button type="submit" class="btn-add">Add</button>
+      </form>
+      <div class="modal-actions">
+        <button class="btn btn-primary" data-action="close-subjects-editor">Done</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderResistModal() {
+  const elapsed = Math.floor((Date.now() - state.resist.startTs) / 1000);
+  const remaining = Math.max(0, RESIST_SECONDS - elapsed);
+  const why = state.why && state.why.trim()
+    ? state.why
+    : "Add your reason in Settings so it shows up right here.";
+  return `
+  <div class="modal-backdrop resist-backdrop">
+    <div class="modal resist-modal" data-stop-close>
+      <div class="resist-timer mono" id="resistCountdown">${fmtMMSS(remaining)}</div>
+      <p class="resist-why">${escapeHtml(why)}</p>
+      <p class="resist-sub">Stay here until it hits zero. That's the whole game.</p>
+      <button class="btn btn-ghost" data-action="cancel-resist">End early — no judgment</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- toast ---------- */
+function showToast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 2600);
+}
+
+/* ---------- level-up celebration ---------- */
+function showLevelUp(level) {
+  const el = document.createElement('div');
+  el.className = 'levelup-overlay';
+  el.innerHTML = `
+    <div class="levelup-card">
+      <div class="levelup-rings"></div>
+      <div class="levelup-banner">LEVEL UP</div>
+      <div class="levelup-num mono">${level}</div>
+      <button class="btn btn-primary" data-action="dismiss-levelup">Keep going</button>
+    </div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  const dismiss = () => { el.classList.remove('show'); setTimeout(() => el.remove(), 250); };
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.dataset.action === 'dismiss-levelup') dismiss(); });
+  setTimeout(dismiss, 3200);
+}
+
+/* ---------- master render ---------- */
+function render() {
+  const root = document.getElementById('app');
+  const body = uiTab === 'today' ? renderToday()
+    : uiTab === 'syllabus' ? renderSyllabus()
+    : uiTab === 'news' ? renderNews()
+    : uiTab === 'stats' ? renderStats()
+    : renderHistory();
+  let overlays = '';
+  const showSettings = !state.onboarded || settingsOpen;
+  if (showSettings) overlays += renderSettingsModal();
+  if (subjectsEditOpen) overlays += renderSubjectsEditorModal();
+  if (state.resist) overlays += renderResistModal();
+
+  // Rebuild everything in one shot so a closed modal actually leaves the DOM
+  // instead of piling up as a stale, invisible duplicate underneath.
+  root.innerHTML = `
+    ${renderHeader()}
+    <main class="content">${body}</main>
+    ${renderFloatingResist()}
+    ${renderBottomNav()}
+    ${overlays}
+  `;
+  if (showSettings) {
+    const ta = document.getElementById('whyInput');
+    if (ta) {
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = ta.value.length;
+    }
+  }
+}
+
+/* ---------- event wiring (delegated) ---------- */
+function wireEvents() {
+  document.body.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-action]');
+
+    // backdrop click closes modals (but not the modal box itself)
+    if (e.target.classList.contains('modal-backdrop') && !e.target.closest('[data-stop-close]')) {
+      if (e.target.classList.contains('resist-backdrop')) return; // resist modal is not dismissable via backdrop
+      settingsOpen = false;
+      render();
+      return;
+    }
+    if (!el) return;
+    const action = el.dataset.action;
+
+    if (action === 'switch-auth-mode') {
+      authMode = el.dataset.mode;
+      authError = '';
+      renderAuthScreen();
+      return;
+    }
+    if (action === 'forgot-password') {
+      const emailField = document.getElementById('authEmail');
+      const email = emailField ? emailField.value.trim() : '';
+      if (!email) {
+        authError = 'Type your email above first, then tap this.';
+        renderAuthScreen();
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        authError = '';
+        renderAuthScreen();
+        showToast('Reset email sent — check your inbox.');
+      } catch (err) {
+        authError = friendlyAuthError(err);
+        renderAuthScreen();
+      }
+      return;
+    }
+    if (action === 'logout') {
+      settingsOpen = false;
+      if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+      await auth.signOut();
+      return;
+    }
+    if (action === 'toggle-dark-mode') {
+      state.darkMode = !state.darkMode;
+      applyDarkMode();
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'toggle-reminder') {
+      state.reminder.enabled = !state.reminder.enabled;
+      if (state.reminder.enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'install-app') {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      render();
+      return;
+    }
+    if (action === 'export-data') {
+      exportData();
+      showToast('Backup file downloaded.');
+      return;
+    }
+
+    if (action === 'tab') {
+      uiTab = el.dataset.tab;
+      render();
+      if (uiTab === 'news' && newsArticlesInView.length === 0 && !newsLoading) {
+        loadNewsCategory(selectedNewsCategory, false);
+      }
+      return;
+    }
+    if (action === 'select-news-category') {
+      loadNewsCategory(el.dataset.cat, false);
+      return;
+    }
+    if (action === 'refresh-news') {
+      loadNewsCategory(selectedNewsCategory, true);
+      return;
+    }
+    if (action === 'open-settings') {
+      whyDraft = state.why;
+      settingsOpen = true;
+      render();
+      return;
+    }
+    if (action === 'close-settings' || action === 'settings-backdrop') {
+      settingsOpen = false;
+      render();
+      return;
+    }
+    if (action === 'open-subjects-editor') {
+      subjectsEditOpen = true;
+      render();
+      return;
+    }
+    if (action === 'close-subjects-editor' || action === 'subjects-backdrop') {
+      subjectsEditOpen = false;
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'remove-subject') {
+      removeSubject(el.dataset.subject);
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'skip-onboarding') {
+      state.onboarded = true;
+      settingsOpen = false;
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'save-why') {
+      const val = document.getElementById('whyInput').value.trim();
+      state.why = val;
+      state.onboarded = true;
+      settingsOpen = false;
+      await saveData();
+      render();
+      showToast('Saved.');
+      return;
+    }
+    if (action === 'complete-task') {
+      const levelUp = completeTask(el.dataset.id);
+      await saveData();
+      render();
+      if (levelUp) showLevelUp(levelUp);
+      return;
+    }
+    if (action === 'delete-task') {
+      deleteTask(el.dataset.id, el.dataset.source);
+      await saveData();
+      render();
+      showToast('Quest removed.');
+      return;
+    }
+    if (action === 'complete-backlog-task') {
+      const levelUp = completeBacklogTask(el.dataset.id);
+      await saveData();
+      render();
+      if (levelUp) showLevelUp(levelUp);
+      return;
+    }
+    if (action === 'toggle-morning') {
+      toggleMorning(el.dataset.key);
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'toggle-year') {
+      const y = Number(el.dataset.year);
+      if (expandedYears.has(y)) expandedYears.delete(y); else expandedYears.add(y);
+      render();
+      return;
+    }
+    if (action === 'toggle-topic') {
+      const levelUp = toggleTopic(el.dataset.id);
+      await saveData();
+      render();
+      if (levelUp) showLevelUp(levelUp);
+      return;
+    }
+    if (action === 'select-subject') {
+      selectedSubject = el.dataset.subject;
+      render();
+      return;
+    }
+    if (action === 'start-session') {
+      startSession(selectedSubject);
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'stop-session') {
+      const result = stopSession();
+      await saveData();
+      render();
+      if (!result.counted) {
+        showToast("That was under 2 minutes — it didn't count, but nothing lost. Start again.");
+      } else {
+        showToast(`+${result.xpGained} XP · ${fmtHMS(result.durationSec)} logged`);
+        if (result.levelUp) showLevelUp(result.levelUp);
+      }
+      return;
+    }
+    if (action === 'open-resist') {
+      startResist();
+      await saveData();
+      render();
+      return;
+    }
+    if (action === 'cancel-resist') {
+      cancelResist();
+      await saveData();
+      render();
+      showToast("That's okay — come back whenever you're ready.");
+      return;
+    }
+    if (action === 'dismiss-levelup') {
+      return; // handled by the overlay's own listener
+    }
+  });
+
+  document.body.addEventListener('input', (e) => {
+    if (e.target.id === 'syllabusSearchInput') {
+      syllabusSearchQuery = e.target.value;
+      const cursorPos = e.target.selectionStart;
+      render();
+      const el = document.getElementById('syllabusSearchInput');
+      if (el) {
+        el.focus();
+        el.setSelectionRange(cursorPos, cursorPos);
+      }
+    }
+  });
+
+  document.body.addEventListener('change', async (e) => {
+    if (e.target.id === 'reminderTimeInput') {
+      state.reminder.time = e.target.value;
+      state.reminder.lastFiredDate = null; // allow it to fire today at the new time
+      await saveData();
+      showToast('Reminder time updated.');
+    }
+    if (e.target.id === 'weeklyGoalInput') {
+      const val = Math.max(1, Math.min(100, Number(e.target.value) || 10));
+      state.weeklyGoalHours = val;
+      await saveData();
+      render();
+    }
+    if (e.target.dataset && e.target.dataset.subjectInput) {
+      const oldName = e.target.dataset.subjectInput;
+      const newName = e.target.value;
+      if (newName.trim() && newName.trim() !== oldName) {
+        const ok = renameSubject(oldName, newName);
+        if (!ok) { e.target.value = oldName; showToast('That subject name already exists.'); }
+      } else {
+        e.target.value = oldName;
+      }
+      await saveData();
+      render();
+    }
+  });
+
+  document.body.addEventListener('submit', async (e) => {
+    if (e.target.id === 'authForm') {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      authError = '';
+      authBusy = true;
+      renderAuthScreen();
+      try {
+        if (authMode === 'login') {
+          await auth.signInWithEmailAndPassword(email, password);
+        } else {
+          await auth.createUserWithEmailAndPassword(email, password);
+        }
+        // onAuthStateChanged picks this up and renders the main app
+      } catch (err) {
+        authBusy = false;
+        authError = friendlyAuthError(err);
+        renderAuthScreen();
+      }
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.action === 'add-task-form') {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      if (input.value.trim()) {
+        addTask(input.value);
+        await saveData();
+        render();
+        showToast('Quest added.');
+      }
+    }
+    if (e.target.dataset && e.target.dataset.action === 'add-subject-form') {
+      e.preventDefault();
+      const input = document.getElementById('newSubjectInput');
+      if (input.value.trim()) {
+        const ok = addSubject(input.value);
+        if (ok) {
+          await saveData();
+          render();
+        } else {
+          showToast('That subject already exists.');
+        }
+      }
+    }
+  });
+}
+
+/* ---------- ticking: timer + resist countdown + midnight rollover ---------- */
+function startTicker() {
+  tickHandle = setInterval(async () => {
+    // live-update running focus timer without a full re-render
+    if (state.today.runningSession && uiTab === 'today') {
+      const elapsed = Math.floor((Date.now() - state.today.runningSession.startTs) / 1000);
+      const displayEl = document.getElementById('timerDisplay');
+      if (displayEl) displayEl.textContent = fmtMMSS(elapsed);
+    }
+    // live-update resist countdown
+    if (state.resist) {
+      const elapsed = Math.floor((Date.now() - state.resist.startTs) / 1000);
+      const remaining = Math.max(0, RESIST_SECONDS - elapsed);
+      const el = document.getElementById('resistCountdown');
+      if (el) el.textContent = fmtMMSS(remaining);
+      if (remaining <= 0) {
+        const levelUp = completeResist();
+        await saveData();
+        render();
+        showToast(`+${XP_RESIST} XP · You stood your ground.`);
+        if (levelUp) showLevelUp(levelUp);
+      }
+    }
+    // midnight rollover check
+    if (state.lastDate !== todayStr()) {
+      const changed = rolloverIfNeeded();
+      if (changed) {
+        await saveData();
+        render();
+        showToast('New day — quests and morning routine reset.');
+      }
+    }
+    // daily reminder (only fires while this tab/app is open)
+    checkReminderTick();
+  }, 1000);
+}
+
+/* ---------- boot ---------- */
+async function loadUserAndRenderApp() {
+  const loaded = await loadData();
+  state = loaded || defaultData();
+  // guard against corrupted/partial data from older versions
+  if (!state.today) state.today = freshToday();
+  if (!state.syllabus) state.syllabus = {};
+  if (typeof state.totalTopicsCompleted !== 'number') state.totalTopicsCompleted = 0;
+  if (!state.newsCache) state.newsCache = {};
+  if (!state.backlog) state.backlog = [];
+  if (!state.subjects || !state.subjects.length) state.subjects = DEFAULT_SUBJECTS.slice();
+  if (!state.subjects.includes(selectedSubject)) selectedSubject = state.subjects[0];
+  if (typeof state.today.backlogCompletedToday !== 'number') state.today.backlogCompletedToday = 0;
+  if (typeof state.darkMode !== 'boolean') state.darkMode = false;
+  if (typeof state.weeklyGoalHours !== 'number') state.weeklyGoalHours = 10;
+  if (!state.reminder) state.reminder = { enabled: false, time: '08:00', lastFiredDate: null };
+  applyDarkMode();
+  if (typeof state.onboarded !== 'boolean') state.onboarded = !!state.why;
+  const changed = rolloverIfNeeded();
+  if (changed) await saveData();
+  render();
+  if (!tickHandle) startTicker();
+}
+
+function boot() {
+  renderLoadingScreen();
+  wireEvents();
+  auth.onAuthStateChanged(async (user) => {
+    if (user) {
+      currentUser = user;
+      authBusy = false;
+      await loadUserAndRenderApp();
+    } else {
+      currentUser = null;
+      state = null;
+      if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+      authBusy = false;
+      renderAuthScreen();
+    }
+  });
+}
+
+/* ---------- PWA registration ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (state && !settingsOpen) render(); // refresh so the Install button can appear next time settings opens
+});
+
+boot();
+</script>
+</body>
+</html>
